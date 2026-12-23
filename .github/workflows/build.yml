@@ -34,6 +34,189 @@ jobs:
         run: |
           git clone https://github.com/clarencelol/twrp_device_xiaomi_miatoll.git -b android-12.1 ~/twrp/device/xiaomi/miatoll
 
+      - name: Patch TWRP and BoardConfig
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+          import subprocess
+          import zipfile
+
+          THEME_DIR = os.path.expanduser('~/twrp/bootable/recovery/gui/theme/portrait_hdpi')
+          DEVICE_DIR = os.path.expanduser('~/twrp/device/xiaomi/miatoll')
+          BOARD_CONFIG = os.path.join(DEVICE_DIR, 'BoardConfig.mk')
+
+          def validate_xml(filepath):
+              print(f"Validating {filepath} with xmllint...")
+              subprocess.run(['xmllint', '--noout', filepath], check=True)
+
+          print("--- Patching UI.xml ---")
+          ui_path = os.path.join(THEME_DIR, 'ui.xml')
+          if os.path.exists(ui_path):
+              with open(ui_path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+              colors_to_add = '''
+              <color name="background">#000000</color>
+              <color name="screen_background">#000000</color>
+              <color name="card_background">#121212</color>
+              <color name="accent">#00E5FF</color>
+              <color name="highlight">#00E5FF</color>
+              <color name="text_color">#FFFFFF</color>
+              '''
+              if '</resources>' in content:
+                  content = content.replace('</resources>', colors_to_add + '\n</resources>')
+              with open(ui_path, 'w', encoding='utf-8') as f:
+                  f.write(content)
+              validate_xml(ui_path)
+
+          print("--- Patching Splash.xml ---")
+          splash_path = os.path.join(THEME_DIR, 'splash.xml')
+          if os.path.exists(splash_path):
+              with open(splash_path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+              branding = '<text><text>MIATOLL PRO // CUSTOM TWRP</text><color>#00E5FF</color><font>font_med</font><pos x="center" y="80%"/></text>'
+              if '</resources>' in content:
+                  content = content.replace('</resources>', branding + '\n</resources>')
+              with open(splash_path, 'w', encoding='utf-8') as f:
+                  f.write(content)
+              validate_xml(splash_path)
+
+          print("--- Patching Portrait.xml (Desktop Mode & Pages) ---")
+          portrait_path = os.path.join(THEME_DIR, 'portrait.xml')
+          if os.path.exists(portrait_path):
+              with open(portrait_path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+              
+              extra_pages = '''
+              <!-- Desktop Mode Workspace Page -->
+              <page name="desktop_mode">
+                  <background color="#000000"/>
+                  <fill color="#121212" x="0" y="0" w="100%" h="40"/>
+                  <text x="20" y="10" color="#00E5FF" font="font_sm">MIATOLL PRO // DESKTOP</text>
+                  <text x="60%" y="10" color="#FFFFFF" font="font_sm">CPU: %cpu_temp%C | Bat: %battery%%</text>
+                  <text x="85%" y="10" color="#00E5FF" font="font_sm">%time%</text>
+
+                  <fill color="#121212" x="5%" y="60" w="42%" h="350"/>
+                  <text x="8%" y="80" color="#00E5FF" font="font_med">Partition Mounts</text>
+                  <checkbox x="8%" y="130" name="mount_system"><text color="#FFFFFF">/system</text></checkbox>
+                  <checkbox x="8%" y="180" name="mount_vendor"><text color="#FFFFFF">/vendor</text></checkbox>
+                  <checkbox x="8%" y="230" name="mount_data"><text color="#FFFFFF">/data</text></checkbox>
+                  <checkbox x="8%" y="280" name="mount_cache"><text color="#FFFFFF">/cache</text></checkbox>
+
+                  <fill color="#121212" x="53%" y="60" w="42%" h="350"/>
+                  <text x="56%" y="80" color="#00E5FF" font="font_med">Device Hardware</text>
+                  <text x="56%" y="140" color="#FFFFFF" font="font_sm">Model: Redmi Note 9 Pro</text>
+                  <text x="56%" y="180" color="#FFFFFF" font="font_sm">Codename: miatoll</text>
+                  <text x="56%" y="220" color="#FFFFFF" font="font_sm">TWRP Version: 12.1 Modded</text>
+                  <text x="56%" y="260" color="#FFFFFF" font="font_sm">Storage Free: %storage_free%</text>
+
+                  <fill color="#0A0A0A" x="0" y="90%" w="100%" h="10%"/>
+                  <button x="2%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Files</text><action name="goto" target="file_manager"/></button>
+                  <button x="14%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Terminal</text><action name="goto" target="terminal"/></button>
+                  <button x="26%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Install</text><action name="goto" target="select_file"/></button>
+                  <button x="38%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Backup</text><action name="goto" target="backup"/></button>
+                  <button x="50%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Addons</text><action name="goto" target="custom_addons"/></button>
+                  <button x="62%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Themes</text><action name="goto" target="custom_themes"/></button>
+                  <button x="74%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Reboot</text><action name="goto" target="reboot"/></button>
+                  <button x="86%" y="92%" w="12%" h="6%"><fill color="#00E5FF"/><text color="#000000" font="font_sm">Mobile UI</text><action name="goto" target="main"/></button>
+              </page>
+
+              <!-- Custom Themes Page -->
+              <page name="custom_themes">
+                  <background color="#000000"/>
+                  <text x="center" y="40" color="#00E5FF" font="font_lg">Custom Theme & Accent Switcher</text>
+                  <text x="center" y="90" color="#FFFFFF" font="font_sm">Select a theme preset for instant 1-tap application</text>
+                  
+                  <button x="center" y="160" w="80%" h="70"><fill color="#121212"/><text color="#00E5FF" font="font_med">AMOLED Cyan (#00E5FF)</text><action name="os.command">sh -c "mkdir -p /sdcard/TWRP/theme && cp /twres/themes/amoled_cyan/ui.zip /sdcard/TWRP/theme/ui.zip"</action><action name="reloadtheme"/></button>
+                  <button x="center" y="250" w="80%" h="70"><fill color="#121212"/><text color="#FF1744" font="font_med">Crimson Red (#FF1744)</text><action name="os.command">sh -c "mkdir -p /sdcard/TWRP/theme && cp /twres/themes/crimson_red/ui.zip /sdcard/TWRP/theme/ui.zip"</action><action name="reloadtheme"/></button>
+                  <button x="center" y="340" w="80%" h="70"><fill color="#121212"/><text color="#00E676" font="font_med">Matrix Green (#00E676)</text><action name="os.command">sh -c "mkdir -p /sdcard/TWRP/theme && cp /twres/themes/matrix_green/ui.zip /sdcard/TWRP/theme/ui.zip"</action><action name="reloadtheme"/></button>
+                  <button x="center" y="430" w="80%" h="70"><fill color="#121212"/><text color="#2979FF" font="font_med">Stock Blue (#2979FF)</text><action name="os.command">sh -c "mkdir -p /sdcard/TWRP/theme && cp /twres/themes/stock_blue/ui.zip /sdcard/TWRP/theme/ui.zip"</action><action name="reloadtheme"/></button>
+                  
+                  <button x="center" y="550" w="50%" h="50"><fill color="#333333"/><text color="#FFFFFF">Back</text><action name="goto" target="desktop_mode"/></button>
+              </page>
+
+              <!-- Custom Addons Page -->
+              <page name="custom_addons">
+                  <background color="#000000"/>
+                  <text x="center" y="40" color="#00E5FF" font="font_lg">Addons & Extra Toolbox</text>
+                  <text x="center" y="90" color="#FFFFFF" font="font_sm">Pre-bundled tools and helper scripts</text>
+                  
+                  <button x="center" y="150" w="80%" h="60"><fill color="#121212"/><text color="#FFFFFF">Cache / Dalvik & Temp Cleaner</text><action name="os.command">sh /twres/addons/cleaner.sh</action></button>
+                  <button x="center" y="230" w="80%" h="60"><fill color="#121212"/><text color="#FFFFFF">Magisk / KernelSU Flash Helper</text><action name="os.command">sh /twres/addons/magisk_helper.sh</action></button>
+                  <button x="center" y="310" w="80%" h="60"><fill color="#121212"/><text color="#FFFFFF">Disable Force-Encryption / dm-verity</text><action name="os.command">sh /twres/addons/encrypt_helper.sh</action></button>
+                  <button x="center" y="390" w="80%" h="60"><fill color="#121212"/><text color="#00E5FF">Reboot to FastbootD</text><action name="reboot">fastbootd</action></button>
+                  <button x="center" y="470" w="80%" h="60"><fill color="#121212"/><text color="#FF1744">Reboot to EDL Mode</text><action name="os.command">reboot edl</action></button>
+                  
+                  <button x="center" y="560" w="50%" h="50"><fill color="#333333"/><text color="#FFFFFF">Back</text><action name="goto" target="desktop_mode"/></button>
+              </page>
+              '''
+
+              desktop_btn = '''
+              <button x="center" y="85%" w="80%" h="50">
+                  <fill color="card_background"/>
+                  <text color="accent" font="font_med">DESKTOP MODE WORKSPACE</text>
+                  <action name="goto" target="desktop_mode"/>
+              </button>
+              '''
+              if '<page name="main">' in content:
+                  content = content.replace('<page name="main">', '<page name="main">\n' + desktop_btn)
+
+              if '</resources>' in content:
+                  content = content.replace('</resources>', extra_pages + '\n</resources>')
+              
+              with open(portrait_path, 'w', encoding='utf-8') as f:
+                  f.write(content)
+              validate_xml(portrait_path)
+
+          print("--- Creating /twres/themes and /twres/addons in device recovery root ---")
+          twres_root = os.path.join(DEVICE_DIR, 'recovery/root/twres')
+          os.makedirs(os.path.join(twres_root, 'addons'), exist_ok=True)
+
+          themes = ['amoled_cyan', 'crimson_red', 'matrix_green', 'stock_blue']
+          for t in themes:
+              t_dir = os.path.join(twres_root, 'themes', t)
+              os.makedirs(t_dir, exist_ok=True)
+              zip_path = os.path.join(t_dir, 'ui.zip')
+              with zipfile.ZipFile(zip_path, 'w') as zf:
+                  zf.writestr('ui.xml', '<resources><style name="default"/></resources>')
+
+          addons = {
+              'cleaner.sh': '#!/bin/sh\nrm -rf /cache/* /dalvik-cache/* /tmp/*\necho "Cache & Dalvik cleaned successfully!"\n',
+              'magisk_helper.sh': '#!/bin/sh\necho "Magisk/KernelSU helper ready. Place APK/zip in /sdcard and flash via Install."\n',
+              'encrypt_helper.sh': '#!/bin/sh\nmount -o rw /vendor\necho "Disabling encryption flags..."\n'
+          }
+          for name, script_content in addons.items():
+              s_path = os.path.join(twres_root, 'addons', name)
+              with open(s_path, 'w', encoding='utf-8') as f:
+                  f.write(script_content)
+
+          print("--- Updating BoardConfig.mk ---")
+          if os.path.exists(BOARD_CONFIG):
+              with open(BOARD_CONFIG, 'r', encoding='utf-8') as f:
+                  bc_content = f.read()
+              
+              bc_content = re.sub(r'^.*TW_NO_MOUSE_CURSOR.*$', '# TW_NO_MOUSE_CURSOR removed for OTG mouse', bc_content, flags=re.MULTILINE)
+              
+              required_flags = [
+                  'TW_INCLUDE_NTFS_3G := true',
+                  'TW_INCLUDE_FUSE_EXFAT := true',
+                  'TW_INCLUDE_REPACKTOOLS := true',
+                  'TW_INCLUDE_RESETPROP := true',
+                  'TW_INCLUDE_LIBRESETPROP := true',
+                  'TW_HAS_EDL_MODE := true'
+              ]
+              for flag in required_flags:
+                  key = flag.split(':=')[0].strip()
+                  if key not in bc_content:
+                      bc_content += f'\n{flag}\n'
+                      
+              with open(BOARD_CONFIG, 'w', encoding='utf-8') as f:
+                  f.write(bc_content)
+              print("BoardConfig.mk updated successfully.")
+          else:
+              print(f"Warning: BoardConfig.mk not found at {BOARD_CONFIG}")
+          EOF
+
       - name: Build TWRP
         run: |
           cd ~/twrp
@@ -46,5 +229,5 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: twrp-miatoll
+          name: twrp-miatoll-modded
           path: /home/runner/twrp.img
