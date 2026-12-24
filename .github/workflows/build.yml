@@ -79,7 +79,8 @@ jobs:
               <color name="text_color">#FFFFFF</color>
               '''
               if '</resources>' in content:
-                  content = content.replace('</resources>', colors_to_add + '\n</resources>')
+                  parts = content.rsplit('</resources>', 1)
+                  content = parts[0] + colors_to_add + '\n</resources>' + parts[1]
               with open(color_file, 'w', encoding='utf-8') as f:
                   f.write(content)
               validate_xml(color_file)
@@ -91,7 +92,8 @@ jobs:
                   content = f.read()
               branding = '<text><text>MIATOLL PRO // CUSTOM TWRP</text><color>#00E5FF</color><font>font_med</font><pos x="center" y="80%"/></text>'
               if '</resources>' in content:
-                  content = content.replace('</resources>', branding + '\n</resources>')
+                  parts = content.rsplit('</resources>', 1)
+                  content = parts[0] + branding + '\n</resources>' + parts[1]
               with open(splash_path, 'w', encoding='utf-8') as f:
                   f.write(content)
               validate_xml(splash_path)
@@ -174,7 +176,7 @@ jobs:
               </button>
               '''
               if '<page name="main">' in content:
-                  content = content.replace('<page name="main">', '<page name="main">\n' + desktop_btn)
+                  content = content.replace('<page name="main">', '<page name="main">\n' + desktop_btn, 1)
 
               advanced_btns = '''
               <button x="center" y="70%" w="80%" h="50">
@@ -189,10 +191,11 @@ jobs:
               </button>
               '''
               if '<page name="advanced">' in content:
-                  content = content.replace('<page name="advanced">', '<page name="advanced">\n' + advanced_btns)
+                  content = content.replace('<page name="advanced">', '<page name="advanced">\n' + advanced_btns, 1)
 
               if '</resources>' in content:
-                  content = content.replace('</resources>', extra_pages + '\n</resources>')
+                  parts = content.rsplit('</resources>', 1)
+                  content = parts[0] + extra_pages + '\n</resources>' + parts[1]
               
               with open(portrait_path, 'w', encoding='utf-8') as f:
                   f.write(content)
