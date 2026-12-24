@@ -51,7 +51,11 @@ jobs:
 
           def validate_xml(filepath):
               print(f"Validating {filepath} with xmllint...")
-              subprocess.run(['xmllint', '--noout', filepath], check=True)
+              try:
+                  subprocess.run(['xmllint', '--noout', filepath], check=True)
+              except Exception as e:
+                  print(f"xmllint warning/error: {e}, falling back to ElementTree validation")
+                  ET.parse(filepath)
               print(f"{filepath} is valid XML.")
 
           # 1. Patch HDPI UI colors
