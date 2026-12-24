@@ -15,7 +15,7 @@ jobs:
       - name: Install Build Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 || true
+          sudo apt-get install -y libxml2-utils python3 python-is-python3 bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5-dev libsdl1.2-dev libssl-dev libxml2 lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev || true
           sudo ln -sf /usr/bin/python3 /usr/bin/python || true
           mkdir -p /home/runner/bin
           curl https://storage.googleapis.com/git-repo-downloads/repo > /home/runner/bin/repo
@@ -126,14 +126,14 @@ jobs:
                   <text x="56%" y="260" color="#FFFFFF" font="font_sm">Storage Free: %storage_free%</text>
 
                   <fill color="#0A0A0A" x="0" y="90%" w="100%" h="10%"/>
-                  <button x="2%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Files</text><action name="goto" target="file_manager"/></button>
-                  <button x="14%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Terminal</text><action name="goto" target="terminal"/></button>
-                  <button x="26%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Install</text><action name="goto" target="select_file"/></button>
-                  <button x="38%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Backup</text><action name="goto" target="backup"/></button>
-                  <button x="50%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Addons</text><action name="goto" target="custom_addons"/></button>
-                  <button x="62%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Themes</text><action name="goto" target="custom_themes"/></button>
-                  <button x="74%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Reboot</text><action name="goto" target="reboot"/></button>
-                  <button x="86%" y="92%" w="12%" h="6%"><fill color="#00E5FF"/><text color="#000000" font="font_sm">Mobile UI</text><action name="goto" target="main"/></button>
+                  <button x="2%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Files</text><action name="goto">file_manager</action></button>
+                  <button x="14%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Terminal</text><action name="goto">terminal</action></button>
+                  <button x="26%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Install</text><action name="goto">select_file</action></button>
+                  <button x="38%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Backup</text><action name="goto">backup</action></button>
+                  <button x="50%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Addons</text><action name="goto">custom_addons</action></button>
+                  <button x="62%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Themes</text><action name="goto">custom_themes</action></button>
+                  <button x="74%" y="92%" w="10%" h="6%"><text color="#00E5FF" font="font_sm">Reboot</text><action name="goto">reboot</action></button>
+                  <button x="86%" y="92%" w="12%" h="6%"><fill color="#00E5FF"/><text color="#000000" font="font_sm">Mobile UI</text><action name="goto">main</action></button>
               </page>
 
               <!-- Custom Themes Page -->
@@ -147,7 +147,7 @@ jobs:
                   <button x="center" y="340" w="80%" h="70"><fill color="#121212"/><text color="#00E676" font="font_med">Matrix Green (#00E676)</text><action name="os.command">sh -c "mkdir -p /sdcard/TWRP/theme && cp /twres/themes/matrix_green/ui.zip /sdcard/TWRP/theme/ui.zip"</action><action name="reloadtheme"/></button>
                   <button x="center" y="430" w="80%" h="70"><fill color="#121212"/><text color="#2979FF" font="font_med">Stock Blue (#2979FF)</text><action name="os.command">sh -c "mkdir -p /sdcard/TWRP/theme && cp /twres/themes/stock_blue/ui.zip /sdcard/TWRP/theme/ui.zip"</action><action name="reloadtheme"/></button>
                   
-                  <button x="center" y="550" w="50%" h="50"><fill color="#333333"/><text color="#FFFFFF">Back</text><action name="goto" target="desktop_mode"/></button>
+                  <button x="center" y="550" w="50%" h="50"><fill color="#333333"/><text color="#FFFFFF">Back</text><action name="goto">desktop_mode</action></button>
               </page>
 
               <!-- Custom Addons Page -->
@@ -162,7 +162,7 @@ jobs:
                   <button x="center" y="390" w="80%" h="60"><fill color="#121212"/><text color="#00E5FF">Reboot to FastbootD</text><action name="reboot">fastbootd</action></button>
                   <button x="center" y="470" w="80%" h="60"><fill color="#121212"/><text color="#FF1744">Reboot to EDL Mode</text><action name="os.command">reboot edl</action></button>
                   
-                  <button x="center" y="560" w="50%" h="50"><fill color="#333333"/><text color="#FFFFFF">Back</text><action name="goto" target="desktop_mode"/></button>
+                  <button x="center" y="560" w="50%" h="50"><fill color="#333333"/><text color="#FFFFFF">Back</text><action name="goto">desktop_mode</action></button>
               </page>
               '''
 
@@ -170,7 +170,7 @@ jobs:
               <button x="center" y="85%" w="80%" h="50">
                   <fill color="card_background"/>
                   <text color="accent" font="font_med">DESKTOP MODE WORKSPACE</text>
-                  <action name="goto" target="desktop_mode"/>
+                  <action name="goto">desktop_mode</action>
               </button>
               '''
               if '<page name="main">' in content:
@@ -180,12 +180,12 @@ jobs:
               <button x="center" y="70%" w="80%" h="50">
                   <fill color="card_background"/>
                   <text color="accent" font="font_med">CUSTOM THEMES</text>
-                  <action name="goto" target="custom_themes"/>
+                  <action name="goto">custom_themes</action>
               </button>
               <button x="center" y="80%" w="80%" h="50">
                   <fill color="card_background"/>
                   <text color="accent" font="font_med">ADDONS & MODS</text>
-                  <action name="goto" target="custom_addons"/>
+                  <action name="goto">custom_addons</action>
               </button>
               '''
               if '<page name="advanced">' in content:
