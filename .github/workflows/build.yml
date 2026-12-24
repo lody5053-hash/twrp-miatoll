@@ -39,7 +39,7 @@ jobs:
           python3 - << 'EOF'
           import os
           import re
-          import subprocess
+          import xml.etree.ElementTree as ET
           import zipfile
 
           THEME_DIR = os.path.expanduser('~/twrp/bootable/recovery/gui/theme/portrait_hdpi')
@@ -47,13 +47,20 @@ jobs:
           BOARD_CONFIG = os.path.join(DEVICE_DIR, 'BoardConfig.mk')
 
           def validate_xml(filepath):
-              print(f"Validating {filepath} with xmllint...")
-              subprocess.run(['xmllint', '--noout', filepath], check=True)
+              print(f"Validating {filepath} with ElementTree...")
+              ET.parse(filepath)
+              print(f"{filepath} is valid XML.")
 
-          print("--- Patching UI.xml ---")
-          ui_path = os.path.join(THEME_DIR, 'ui.xml')
-          if os.path.exists(ui_path):
-              with open(ui_path, 'r', encoding='utf-8') as f:
+          color_file = None
+          for fname in ['values.xml', 'ui.xml', 'theme.xml']:
+              fpath = os.path.join(THEME_DIR, fname)
+              if os.path.exists(fpath):
+                  color_file = fpath
+                  break
+
+          if color_file:
+              print(f"--- Patching colors in {color_file} ---")
+              with open(color_file, 'r', encoding='utf-8') as f:
                   content = f.read()
               colors_to_add = '''
               <color name="background">#000000</color>
@@ -65,9 +72,9 @@ jobs:
               '''
               if '</resources>' in content:
                   content = content.replace('</resources>', colors_to_add + '\n</resources>')
-              with open(ui_path, 'w', encoding='utf-8') as f:
+              with open(color_file, 'w', encoding='utf-8') as f:
                   f.write(content)
-              validate_xml(ui_path)
+              validate_xml(color_file)
 
           print("--- Patching Splash.xml ---")
           splash_path = os.path.join(THEME_DIR, 'splash.xml')
